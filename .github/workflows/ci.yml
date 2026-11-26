@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Format
+        run: cargo fmt -- --check
+
+      - name: Lint
+        run: cargo clippy --release --all-targets --locked -- -D warnings
+
+      - name: Test
+        run: cargo test --release --locked
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Python reference modules
+        shell: pwsh
+        run: |
+          $modules = (Get-ChildItem python/*.py).FullName
+          python -m py_compile @modules
+          if ($LASTEXITCODE -ne 0) { throw "py_compile failed" }
+          foreach ($module in $modules) {
+            python $module --help | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "$module --help failed" }
+          }
+
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          ./target/release/swarm.exe run --plan examples/test_plan.json --workers 4 | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "example plan failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swarm-windows-x64
+          path: target/release/swarm.exe
+          if-no-files-found: error

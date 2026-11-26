@@ -1,0 +1,36 @@
+{
+  "tasks": [
+    {
+      "task_id": "scout_alpha",
+      "role": "scout",
+      "task_type": "recon",
+      "depends_on": [],
+      "command": ["powershell", "-NoProfile", "-Command", "Write-Output 'scout alpha ok'"],
+      "retry_limit": 2
+    },
+    {
+      "task_id": "scout_beta",
+      "role": "scout",
+      "task_type": "recon",
+      "depends_on": [],
+      "command": ["powershell", "-NoProfile", "-Command", "Write-Output 'scout beta ok'"],
+      "retry_limit": 2
+    },
+    {
+      "task_id": "synthesize_plan",
+      "role": "planner",
+      "task_type": "synthesis",
+      "depends_on": ["scout_alpha", "scout_beta"],
+      "command": ["powershell", "-NoProfile", "-Command", "Write-Output 'synthesis complete'"],
+      "retry_limit": 2
+    },
+    {
+      "task_id": "builder_exec",
+      "role": "builder",
+      "task_type": "codegen",
+      "depends_on": ["synthesize_plan"],
+      "command": ["powershell", "-NoProfile", "-Command", "Write-Output 'builder complete'"],
+      "retry_limit": 2
+    }
+  ]
+}

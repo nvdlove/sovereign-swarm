@@ -1,0 +1,12 @@
+# Build output
+/target/
+/bin/
+*.exe
+*.pdb
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Worker worktrees created when swarm runs against this repository
+/.worktrees/
